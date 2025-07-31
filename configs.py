@@ -3,8 +3,8 @@ import os
 class Config(object):
   API_ID = int(os.environ.get("API_ID", "27344784"))
   API_HASH = os.environ.get("API_HASH", "a12613f54c74d00bfb76cf8f0688c2ee")
-  BOT_TOKEN = os.environ.get("BOT_TOKEN", "8056573673:AAHEnwKW1qGG1_twU7AUyDBTzUsECkLVRQs")
-  BOT_USERNAME = os.environ.get("BOT_USERNAME", "VM_FILE_STORE_BOT")
+  BOT_TOKEN = os.environ.get("BOT_TOKEN", "8153030127:AAH9s34iSIL7AY6q3E2_w1R085jc4Amwsw0")
+  BOT_USERNAME = os.environ.get("BOT_USERNAME", "MRxFlix_FiLESBot")
   DB_CHANNEL = int(os.environ.get("DB_CHANNEL", "-1002056408106"))
   SHORTLINK_URL = os.environ.get('SHORTLINK_URL', "papajiurl.com")
   SHORTLINK_API = os.environ.get('SHORTLINK_API', "be436003d5e3c576b9753a6613d255f13484f7e0")
