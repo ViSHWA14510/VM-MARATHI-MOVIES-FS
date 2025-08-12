@@ -5,7 +5,7 @@ class Config(object):
   API_HASH = os.environ.get("API_HASH", "a12613f54c74d00bfb76cf8f0688c2ee")
   BOT_TOKEN = os.environ.get("BOT_TOKEN", "8049273212:AAHpP3hxGCF-6BuZxIn7l7r3tgLp3Z_qzRc")
   BOT_USERNAME = os.environ.get("BOT_USERNAME", "MARATHi_MOViESS_BOT")
-  DB_CHANNEL = int(os.environ.get("DB_CHANNEL", "-1002056408106"))
+  DB_CHANNEL = int(os.environ.get("DB_CHANNEL", "-1002007492374"))
   SHORTLINK_URL = os.environ.get('SHORTLINK_URL', "papajiurl.com")
   SHORTLINK_API = os.environ.get('SHORTLINK_API', "be436003d5e3c576b9753a6613d255f13484f7e0")
   BOT_OWNER = int(os.environ.get("BOT_OWNER", "6899191648"))
