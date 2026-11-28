@@ -1,6 +1,9 @@
 # (c) @TeleRoidGroup || @PredatorHackerzZ
 
 import os
+import sys
+import time
+import psutil
 import asyncio
 import traceback
 from binascii import (
@@ -39,6 +42,7 @@ from handlers.save_media import (
 )
 
 MediaList = {}
+BOT_START_TIME = time.time()
 
 Bot = Client(
     name=Config.BOT_USERNAME,
@@ -185,13 +189,54 @@ async def broadcast_handler_open(_, m: Message):
     await main_broadcast_handler(m, db)
 
 
+def get_readable_time(seconds: int) -> str:
+    days, rem = divmod(int(seconds), 86400)
+    hours, rem = divmod(rem, 3600)
+    minutes, secs = divmod(rem, 60)
+    parts = []
+    if days: parts.append(f"{days}d")
+    if hours: parts.append(f"{hours}h")
+    if minutes: parts.append(f"{minutes}m")
+    parts.append(f"{secs}s")
+    return " ".join(parts)
+
+
+def get_readable_size(size: float) -> str:
+    for unit in ("B", "KB", "MB", "GB", "TB"):
+        if size < 1024:
+            return f"{size:.2f} {unit}"
+        size /= 1024
+    return f"{size:.2f} PB"
+
+
 @Bot.on_message(filters.private & filters.command("status") & filters.user(Config.BOT_OWNER))
 async def sts(_, m: Message):
     total_users = await db.total_users_count()
+    uptime = get_readable_time(time.time() - BOT_START_TIME)
+    try:
+        load1, load5, load15 = os.getloadavg()
+        load = f"{load1:.2f}, {load5:.2f}, {load15:.2f}"
+    except (OSError, AttributeError):
+        load = "N/A"
+    disk = psutil.disk_usage("/")
     await m.reply_text(
-        text=f"**Total Users in DB:** `{total_users}`",
+        text=(
+            f"**Total Users in DB:** `{total_users}`\n"
+            f"**Uptime:** `{uptime}`\n"
+            f"**Load (1/5/15 min):** `{load}`\n"
+            f"**Total Disk:** `{get_readable_size(disk.total)}`\n"
+            f"**Used Disk:** `{get_readable_size(disk.used)}`\n"
+            f"**Free Disk:** `{get_readable_size(disk.free)}`"
+        ),
         quote=True
     )
+
+
+@Bot.on_message(filters.private & filters.command("restart") & filters.user(Config.BOT_OWNER))
+async def restart_bot(bot: Client, m: Message):
+    await m.reply_text("🔄 **Restarting bot...**", quote=True)
+    await asyncio.sleep(1)
+    os.execl(sys.executable, sys.executable, *sys.argv)
 
 
 @Bot.on_message(filters.private & filters.command("ban_user") & filters.user(Config.BOT_OWNER))
