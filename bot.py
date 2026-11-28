@@ -26,7 +26,7 @@ from configs import Config
 from handlers.database import db
 from handlers.add_user_to_db import add_user_to_database
 from handlers.send_file import send_media_and_reply
-from handlers.helpers import b64_to_str, str_to_b64
+from handlers.helpers import make_payload, parse_payload
 from handlers.check_user_status import handle_user_status
 from handlers.force_sub_handler import (
     handle_force_sub,
@@ -65,7 +65,8 @@ async def start(bot: Client, cmd: Message):
         if back == 400:
             return
     
-    usr_cmd = cmd.text.split("_", 1)[-1]
+    _parts = cmd.text.split(maxsplit=1)
+    usr_cmd = _parts[1] if len(_parts) > 1 else "/start"
     if usr_cmd == "/start":
         await add_user_to_database(bot, cmd)
         await cmd.reply_text(
@@ -89,11 +90,11 @@ async def start(bot: Client, cmd: Message):
             )
         )
     else:
+        file_id = parse_payload(usr_cmd)
+        if file_id is None:
+            await cmd.reply_text("❌ **This link is invalid.**\n\nPlease get a correct link from the channel.")
+            return
         try:
-            try:
-                file_id = int(b64_to_str(usr_cmd).split("_")[-1])
-            except (Error, UnicodeDecodeError):
-                file_id = int(usr_cmd.split("_")[-1])
             GetMessage = await bot.get_messages(chat_id=Config.DB_CHANNEL, message_ids=file_id)
             message_ids = []
             if GetMessage.text:
@@ -152,7 +153,7 @@ async def main(bot: Client, message: Message):
         try:
             forwarded_msg = await message.forward(Config.DB_CHANNEL)
             file_er_id = str(forwarded_msg.id)
-            share_link = f"https://t.me/{Config.BOT_USERNAME}?start=LTSBotz_{str_to_b64(file_er_id)}"
+            share_link = f"https://t.me/{Config.BOT_USERNAME}?start={make_payload(file_er_id)}"
             CH_edit = await bot.edit_message_reply_markup(message.chat.id, message.id,
                                                           reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton(
                                                               "Get Sharable Link", url=share_link)]]))
